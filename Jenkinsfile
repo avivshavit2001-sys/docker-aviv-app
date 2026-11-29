@@ -7,19 +7,14 @@ pipeline {
                 checkout scm
             }
         }
-        stage('Verify Files') {
+        stage('Build Docker Image') {
             steps {
-                sh 'ls -la'
+                sh "docker build -t docker-aviv-app:${BUILD_NUMBER} ."
             }
         }
-        stage('Build') {
+        stage('Verify Image') {
             steps {
-                sh 'echo "Building docker-aviv-app..."'
-            }
-        }
-        stage('Test') {
-            steps {
-                sh 'echo "Tests passed!"'
+                sh "docker images | grep docker-aviv-app"
             }
         }
     }
