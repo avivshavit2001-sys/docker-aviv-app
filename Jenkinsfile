@@ -1,6 +1,11 @@
 pipeline {
     agent any
 
+    environment {
+        DOCKER_CREDS = credentials('dockerhub-creds')
+        IMAGE_NAME = "docker-aviv-app"
+    }
+
     stages {
         stage('Checkout') {
             steps {
@@ -9,12 +14,17 @@ pipeline {
         }
         stage('Build Docker Image') {
             steps {
-                sh "docker build -t docker-aviv-app:${BUILD_NUMBER} ."
+                sh 'docker build -t "$DOCKER_CREDS_USR/$IMAGE_NAME:$BUILD_NUMBER" -t "$DOCKER_CREDS_USR/$IMAGE_NAME:latest" .'
             }
         }
-        stage('Verify Image') {
+        stage('Push to Docker Hub') {
             steps {
-                sh "docker images | grep docker-aviv-app"
+                sh '''
+                    echo "$DOCKER_CREDS_PSW" | docker login -u "$DOCKER_CREDS_USR" --password-stdin
+                    docker push "$DOCKER_CREDS_USR/$IMAGE_NAME:$BUILD_NUMBER"
+                    docker push "$DOCKER_CREDS_USR/$IMAGE_NAME:latest"
+                    docker logout
+                '''
             }
         }
     }
